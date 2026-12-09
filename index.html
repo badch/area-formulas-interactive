@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圖形面積公式推導｜互動式動畫學習網頁</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --green: #10b981;
+      --green-light: #d1fae5;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --rose: #e11d48;
+      --rose-light: #ffe4e6;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.98rem;
+    }
+
+    /* Flow Navigation */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .tab-arrow {
+      display: inline-flex;
+      align-items: center;
+      color: #94a3b8;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    /* Main Panel */
+    .panel {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .panel.active {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+    }
+
+    @media (max-width: 860px) {
+      .panel.active {
+        grid-template-columns: 1fr;
+      }
+      .tab-arrow { display: none; }
+    }
+
+    .canvas-area {
+      padding: 20px;
+      background: #fafcff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 860px) {
+      .canvas-area {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    svg.stage {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .anim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover { background: #d97706; }
+
+    .info-area {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .badge-blue { background: var(--primary-light); color: var(--primary); }
+    .badge-amber { background: var(--accent-light); color: #b45309; }
+    .badge-green { background: var(--green-light); color: #047857; }
+    .badge-purple { background: var(--purple-light); color: var(--purple); }
+
+    .info-area h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .step-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.94rem;
+    }
+
+    .step-box ol {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+
+    .step-box li + li { margin-top: 4px; }
+
+    .formula-card {
+      background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+      border: 2px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .formula-main {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .formula-live {
+      margin-top: 6px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 0.9rem;
+      font-weight: 700;
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* Summary & Quiz Panel */
+    .panel-full {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 28px;
+    }
+
+    .panel-full.active { display: block; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 18px 0 28px;
+    }
+
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .summary-item h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .summary-item .f {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1rem;
+      margin: 6px 0;
+    }
+
+    .quiz-box {
+      border-top: 2px dashed var(--border);
+      padding-top: 22px;
+    }
+
+    .quiz-q {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-opt {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .quiz-opt.correct { background: var(--green-light); border-color: var(--green); color: #065f46; }
+    .quiz-opt.wrong { background: var(--rose-light); border-color: var(--rose); color: #9f1239; }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>圖形面積公式推導：互動式動畫教室</h1>
+    <p>核心口訣：把「還沒學過的圖形」，透過<strong>切割平移</strong>或<strong>倍拼旋轉</strong>，轉化成「已經學過的圖形」！</p>
+  </header>
+
+  <nav class="tabs" aria-label="推導順序導覽">
+    <button class="tab-btn active" data-tab="rect">① 長方形與正方形</button>
+    <span class="tab-arrow">→</span>
+    <button class="tab-btn" data-tab="para">② 平行四邊形</button>
+    <span class="tab-arrow">→</span>
+    <button class="tab-btn" data-tab="tri">③ 三角形</button>
+    <span class="tab-arrow">→</span>
+    <button class="tab-btn" data-tab="trap">④ 梯形</button>
+    <span class="tab-arrow">→</span>
+    <button class="tab-btn" data-tab="quiz">⑤ 總整理與小測驗</button>
+  </nav>
+
+  <!-- 1. 長方形與正方形 -->
+  <section id="panel-rect" class="panel active">
+    <div class="canvas-area">
+      <svg id="svg-rect" class="stage" viewBox="0 0 640 360"></svg>
+      <div id="status-rect" class="status-banner">點擊「播放鋪排動畫」，看看 1×1 小方格怎麼鋪滿長方形！</div>
+      <div class="anim-controls">
+        <button class="btn btn-primary" onclick="playRectAnim()">▶ 播放鋪排動畫</button>
+        <button class="btn" onclick="resetRectAnim()">↺ 顯示全部</button>
+        <button class="btn btn-accent" onclick="setSquarePreset()">◼ 切換成正方形 (5×5)</button>
+      </div>
+    </div>
+    <div class="info-area">
+      <span class="badge badge-blue">第 1 步｜面積的起點</span>
+      <h2>長方形與正方形面積</h2>
+      <div class="step-box">
+        <strong>推導原理：單位方格鋪排</strong>
+        <ol>
+          <li>一橫排可以排「長」個邊長為 1 的小正方形。</li>
+          <li>總共可以排「寬」這麼多排。</li>
+          <li>全部的小正方形數量就是 <strong>長 × 寬</strong>。</li>
+          <li>當「長 ＝ 寬」時，就是<strong>正方形</strong>（邊長 × 邊長）。</li>
+        </ol>
+      </div>
+      <div class="sliders">
+        <div class="slider-row">
+          <span>長：<strong id="val-rect-w">7</strong></span>
+          <input type="range" id="rect-w" min="2" max="10" value="7" oninput="updateRect()" />
+        </div>
+        <div class="slider-row">
+          <span>寬：<strong id="val-rect-h">4</strong></span>
+          <input type="range" id="rect-h" min="2" max="6" value="4" oninput="updateRect()" />
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-main" id="rect-formula-title">長方形面積 ＝ 長 × 寬</div>
+        <div class="formula-live" id="rect-formula-live">7 × 4 ＝ 28（平方單位）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 平行四邊形 -->
+  <section id="panel-para" class="panel">
+    <div class="canvas-area">
+      <svg id="svg-para" class="stage" viewBox="0 0 640 360"></svg>
+      <div id="status-para" class="status-banner">觀察如何沿著「高」切下一塊三角形，平移拼成長方形！</div>
+      <div class="anim-controls">
+        <button class="btn btn-primary" onclick="playParaAnim()">▶ 播放推導動畫</button>
+        <button class="btn" onclick="setParaStep(0)">↺ 原圖</button>
+        <button class="btn" onclick="setParaStep(1)">1. 作高切割</button>
+        <button class="btn" onclick="setParaStep(2)">2. 平移成長方形</button>
+      </div>
+    </div>
+    <div class="info-area">
+      <span class="badge badge-amber">第 2 步｜由長方形導出</span>
+      <h2>平行四邊形面積</h2>
+      <div class="step-box">
+        <strong>推導原理：切割＋平移（轉化成長方形）</strong>
+        <ol>
+          <li>從頂點向對邊作垂直線（這就是<strong>高</strong>）。</li>
+          <li>沿著「高」把左邊的直角三角形剪下來。</li>
+          <li>將剪下的三角形<strong>向右平移</strong>補到另一邊，就變成標準<strong>長方形</strong>！</li>
+          <li>長方形的「長＝底」、「寬＝高」，面積完全沒變。</li>
+        </ol>
+      </div>
+      <div class="sliders">
+        <div class="slider-row">
+          <span>底：<strong id="val-para-b">6</strong></span>
+          <input type="range" id="para-b" min="4" max="9" value="6" oninput="updatePara()" />
+        </div>
+        <div class="slider-row">
+          <span>高：<strong id="val-para-h">4</strong></span>
+          <input type="range" id="para-h" min="3" max="6" value="4" oninput="updatePara()" />
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-main">平行四邊形面積 ＝ 底 × 高</div>
+        <div class="formula-live" id="para-formula-live">6 × 4 ＝ 24（平方單位）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 三角形 -->
+  <section id="panel-tri" class="panel">
+    <div class="canvas-area">
+      <svg id="svg-tri" class="stage" viewBox="0 0 640 360"></svg>
+      <div id="status-tri" class="status-banner">把兩個一模一樣的三角形拼起來，看看會變成什麼圖形！</div>
+      <div class="anim-controls">
+        <button class="btn btn-primary" onclick="playTriAnim()">▶ 播放推導動畫</button>
+        <button class="btn" onclick="setTriStep(0)">↺ 原圖</button>
+        <button class="btn" onclick="setTriStep(1)">1. 複製全等三角形</button>
+        <button class="btn" onclick="setTriStep(2)">2. 旋轉 180° 倍拼</button>
+        <button class="btn btn-accent" id="btn-tri-type" onclick="toggleTriType()">切換：直角三角形</button>
+      </div>
+    </div>
+    <div class="info-area">
+      <span class="badge badge-green">第 3 步｜由平行四邊形導出</span>
+      <h2>三角形面積</h2>
+      <div class="step-box">
+        <strong>推導原理：倍拼法（兩個全等三角形）</strong>
+        <ol>
+          <li>準備兩個<strong>完全相同（全等）</strong>的三角形。</li>
+          <li>將第二個三角形<strong>旋轉 180°</strong>，沿著斜邊拼合。</li>
+          <li>兩個三角形合起來，剛好變成一個<strong>平行四邊形</strong>（若為直角三角形則直接變長方形）。</li>
+          <li>因此，1 個三角形面積 ＝ 平行四邊形面積 <strong>÷ 2</strong>。</li>
+        </ol>
+      </div>
+      <div class="sliders">
+        <div class="slider-row">
+          <span>底：<strong id="val-tri-b">6</strong></span>
+          <input type="range" id="tri-b" min="4" max="9" value="6" oninput="updateTri()" />
+        </div>
+        <div class="slider-row">
+          <span>高：<strong id="val-tri-h">4</strong></span>
+          <input type="range" id="tri-h" min="3" max="6" value="4" oninput="updateTri()" />
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-main">三角形面積 ＝ 底 × 高 ÷ 2</div>
+        <div class="formula-live" id="tri-formula-live">6 × 4 ÷ 2 ＝ 12（平方單位）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 梯形 -->
+  <section id="panel-trap" class="panel">
+    <div class="canvas-area">
+      <svg id="svg-trap" class="stage" viewBox="0 0 640 360"></svg>
+      <div id="status-trap" class="status-banner">把兩個全等梯形倒轉並排，底邊會變成「上底＋下底」！</div>
+      <div class="anim-controls">
+        <button class="btn btn-primary" onclick="playTrapAnim()">▶ 播放推導動畫</button>
+        <button class="btn" onclick="setTrapStep(0)">↺ 原圖</button>
+        <button class="btn" onclick="setTrapStep(1)">1. 複製全等梯形</button>
+        <button class="btn" onclick="setTrapStep(2)">2. 倒轉 180° 拼合</button>
+      </div>
+    </div>
+    <div class="info-area">
+      <span class="badge badge-purple">第 4 步｜由平行四邊形導出</span>
+      <h2>梯形面積</h2>
+      <div class="step-box">
+        <strong>推導原理：倒轉倍拼法（兩個全等梯形）</strong>
+        <ol>
+          <li>準備兩個<strong>完全相同（全等）</strong>的梯形。</li>
+          <li>將第二個梯形<strong>上下倒轉（旋轉 180°）</strong>並排拼在旁邊。</li>
+          <li>合起來變成一個<strong>大平行四邊形</strong>，它的底剛好是 <strong>（上底 ＋ 下底）</strong>，高不變。</li>
+          <li>因為用了 2 個梯形，所以算完平行四邊形後要 <strong>÷ 2</strong>。</li>
+        </ol>
+      </div>
+      <div class="sliders">
+        <div class="slider-row">
+          <span>上底：<strong id="val-trap-t">3</strong></span>
+          <input type="range" id="trap-t" min="2" max="5" value="3" oninput="updateTrap()" />
+        </div>
+        <div class="slider-row">
+          <span>下底：<strong id="val-trap-b">6</strong></span>
+          <input type="range" id="trap-b" min="4" max="8" value="6" oninput="updateTrap()" />
+        </div>
+        <div class="slider-row">
+          <span>高：<strong id="val-trap-h">4</strong></span>
+          <input type="range" id="trap-h" min="3" max="6" value="4" oninput="updateTrap()" />
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-main">梯形面積 ＝ (上底 ＋ 下底) × 高 ÷ 2</div>
+        <div class="formula-live" id="trap-formula-live">(3 ＋ 6) × 4 ÷ 2 ＝ 18（平方單位）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 總整理與小測驗 -->
+  <section id="panel-quiz" class="panel-full">
+    <h2>重點總整理：一條龍推導記憶法</h2>
+    <p style="color: var(--muted); margin-top: 4px;">不用死背四個公式，只要記住「轉化」關係，就能自己推出每一個公式！</p>
+
+    <div class="summary-grid">
+      <div class="summary-item">
+        <h3>1. 長方形／正方形</h3>
+        <p>單位方格鋪排的起點</p>
+        <div class="f">長 × 寬（邊長 × 邊長）</div>
+      </div>
+      <div class="summary-item">
+        <h3>2. 平行四邊形</h3>
+        <p>切割直角三角形 → 平移變長方形</p>
+        <div class="f">底 × 高</div>
+      </div>
+      <div class="summary-item">
+        <h3>3. 三角形</h3>
+        <p>兩個全等三角形 → 拼成平行四邊形</p>
+        <div class="f">底 × 高 ÷ 2</div>
+      </div>
+      <div class="summary-item">
+        <h3>4. 梯形</h3>
+        <p>兩個全等梯形倒轉 → 拼成大平行四邊形</p>
+        <div class="f">(上底 ＋ 下底) × 高 ÷ 2</div>
+      </div>
+    </div>
+
+    <div class="quiz-box">
+      <h2>隨堂觀念小測驗</h2>
+
+      <div class="quiz-q" data-answer="1">
+        <div><strong>Q1. 為什麼平行四邊形的面積是「底 × 高」，而不是「底 × 斜邊」？</strong></div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, 0)">因為斜邊比較難量</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, 1)">因為沿著「高」切割平移後，長方形的寬剛好等於「高」</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, 2)">因為平行四邊形沒有斜邊</button>
+        </div>
+        <div class="quiz-feedback"></div>
+      </div>
+
+      <div class="quiz-q" data-answer="2">
+        <div><strong>Q2. 一個三角形的底是 8 公分、高是 5 公分，兩個這樣的三角形拼成的平行四邊形面積是多少？</strong></div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, 0)">20 平方公分</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, 1)">13 平方公分</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, 2)">40 平方公分</button>
+        </div>
+        <div class="quiz-feedback"></div>
+      </div>
+
+      <div class="quiz-q" data-answer="0">
+        <div><strong>Q3. 兩個全等梯形（上底 4、下底 6、高 5）倒轉拼成大平行四邊形後，大平行四邊形的「底」是多少？</strong></div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, 0)">4 ＋ 6 ＝ 10</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, 1)">6 － 4 ＝ 2</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, 2)">4 × 6 ＝ 24</button>
+        </div>
+        <div class="quiz-feedback"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const U = 38; // pixels per unit
+
+  function el(tag, attrs = {}, text = null) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== null) node.textContent = text;
+    return node;
+  }
+
+  function clearSvg(svg) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+  }
+
+  // Tab switching
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".panel, .panel-full").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + target).classList.add("active");
+    });
+  });
+
+  // ==========================================
+  // 1. RECTANGLE & SQUARE
+  // ==========================================
+  let rectTimer = null;
+
+  function drawRect(visibleCount = null) {
+    const w = +document.getElementById("rect-w").value;
+    const h = +document.getElementById("rect-h").value;
+    document.getElementById("val-rect-w").textContent = w;
+    document.getElementById("val-rect-h").textContent = h;
+
+    const isSquare = w === h;
+    document.getElementById("rect-formula-title").textContent = isSquare
+      ? "正方形面積 ＝ 邊長 × 邊長"
+      : "長方形面積 ＝ 長 × 寬";
+    document.getElementById("rect-formula-live").textContent = `${w} × ${h} ＝ ${w * h}（平方單位）`;
+
+    const svg = document.getElementById("svg-rect");
+    clearSvg(svg);
+
+    const total = w * h;
+    const showN = visibleCount === null ? total : visibleCount;
+    const x0 = (640 - w * U) / 2;
+    const y0 = (360 - h * U) / 2;
+
+    // Outer frame
+    svg.appendChild(el("rect", {
+      x: x0, y: y0, width: w * U, height: h * U,
+      fill: "#f1f5f9", stroke: "#1e40af", "stroke-width": 3, rx: 2
+    }));
+
+    // Unit squares
+    let idx = 0;
+    for (let r = 0; r < h; r++) {
+      for (let c = 0; c < w; c++) {
+        idx++;
+        if (idx <= showN) {
+          svg.appendChild(el("rect", {
+            x: x0 + c * U, y: y0 + r * U, width: U, height: U,
+            fill: isSquare ? "#a7f3d0" : "#93c5fd",
+            stroke: "#2563eb", "stroke-width": 1.2
+          }));
+          svg.appendChild(el("text", {
+            x: x0 + c * U + U / 2, y: y0 + r * U + U / 2 + 5,
+            "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#1e3a8a"
+          }, String(idx)));
+        }
+      }
+    }
+
+    // Labels
+    svg.appendChild(el("text", {
+      x: x0 + (w * U) / 2, y: y0 - 12,
+      "text-anchor": "middle", "font-size": 16, "font-weight": 800, fill: "#1e3a8a"
+    }, isSquare ? `邊長 = ${w}` : `長 = ${w}`));
+
+    svg.appendChild(el("text", {
+      x: x0 - 16, y: y0 + (h * U) / 2 + 5,
+      "text-anchor": "end", "font-size": 16, "font-weight": 800, fill: "#1e3a8a"
+    }, isSquare ? `邊長 = ${h}` : `寬 = ${h}`));
+  }
+
+  function playRectAnim() {
+    clearInterval(rectTimer);
+    const w = +document.getElementById("rect-w").value;
+    const h = +document.getElementById("rect-h").value;
+    const total = w * h;
+    let count = 0;
+    document.getElementById("status-rect").textContent = `一排 ${w} 格，共有 ${h} 排，正在鋪排小方格...`;
+    drawRect(0);
+    rectTimer = setInterval(() => {
+      count++;
+      drawRect(count);
+      if (count >= total) {
+        clearInterval(rectTimer);
+        document.getElementById("status-rect").textContent = `鋪滿完成！總共有 ${w} × ${h} = ${total} 個單位方格。`;
+      }
+    }, 65);
+  }
+
+  function resetRectAnim() {
+    clearInterval(rectTimer);
+    drawRect(null);
+    document.getElementById("status-rect").textContent = "已顯示全部單位方格。試著調整滑桿或切換成正方形！";
+  }
+
+  function setSquarePreset() {
+    clearInterval(rectTimer);
+    document.getElementById("rect-w").value = 5;
+    document.getElementById("rect-h").value = 5;
+    drawRect(null);
+    document.getElementById("status-rect").textContent = "正方形就是「長＝寬」的特殊長方形，面積 = 5 × 5 = 25！";
+  }
+
+  function updateRect() {
+    clearInterval(rectTimer);
+    drawRect(null);
+  }
+
+  // ==========================================
+  // 2. PARALLELOGRAM (Cut & Translate)
+  // ==========================================
+  let paraAnimId = null;
+  let paraProgress = 0; // 0: original, 0.01..1: cut visible, >0 translates
+  let paraShowCut = false;
+
+  function drawPara(showCut, translateRatio) {
+    const b = +document.getElementById("para-b").value;
+    const h = +document.getElementById("para-h").value;
+    const s = 2; // skew units
+    document.getElementById("val-para-b").textContent = b;
+    document.getElementById("val-para-h").textContent = h;
+    document.getElementById("para-formula-live").textContent = `${b} × ${h} ＝ ${b * h}（平方單位）`;
+
+    const svg = document.getElementById("svg-para");
+    clearSvg(svg);
+
+    const totalW = (b + s) * U;
+    const x0 = (640 - totalW) / 2;
+    const y0 = 300;
+
+    // Ghost outline of original parallelogram when moving
+    if (translateRatio > 0) {
+      svg.appendChild(el("polygon", {
+        points: `${x0},${y0} ${x0 + b * U},${y0} ${x0 + (b + s) * U},${y0 - h * U} ${x0 + s * U},${y0 - h * U}`,
+        fill: "none", stroke: "#cbd5e1", "stroke-width": 2, "stroke-dasharray": "6,4"
+      }));
+    }
+
+    // Main body (right part after cut)
+    if (!showCut && translateRatio === 0) {
+      svg.appendChild(el("polygon", {
+        points: `${x0},${y0} ${x0 + b * U},${y0} ${x0 + (b + s) * U},${y0 - h * U} ${x0 + s * U},${y0 - h * U}`,
+        fill: "#fde68a", stroke: "#b45309", "stroke-width": 3
+      }));
+    } else {
+      // Right body
+      svg.appendChild(el("polygon", {
+        points: `${x0 + s * U},${y0} ${x0 + b * U},${y0} ${x0 + (b + s) * U},${y0 - h * U} ${x0 + s * U},${y0 - h * U}`,
+        fill: "#fde68a", stroke: "#b45309", "stroke-width": 3
+      }));
+
+      // Cut-off triangle translated by translateRatio * b * U
+      const dx = translateRatio * b * U;
+      svg.appendChild(el("polygon", {
+        points: `${x0 + dx},${y0} ${x0 + s * U + dx},${y0} ${x0 + s * U + dx},${y0 - h * U}`,
+        fill: "#fb923c", stroke: "#9a3412", "stroke-width": 3
+      }));
+    }
+
+    // Height line & right angle mark
+    const hx = x0 + s * U;
+    svg.appendChild(el("line", {
+      x1: hx, y1: y0 - h * U, x2: hx, y2: y0,
+      stroke: "#dc2626", "stroke-width": 2.5, "stroke-dasharray": showCut ? "none" : "6,4"
+    }));
+    svg.appendChild(el("polyline", {
+      points: `${hx},${y0 - 14} ${hx + 14},${y0 - 14} ${hx + 14},${y0}`,
+      fill: "none", stroke: "#dc2626", "stroke-width": 2
+    }));
+
+    // Labels
+    svg.appendChild(el("text", {
+      x: hx - 8, y: y0 - (h * U) / 2,
+      "text-anchor": "end", "font-size": 15, "font-weight": 800, fill: "#dc2626"
+    }, translateRatio === 1 ? `高=${h} (寬)` : `高=${h}`));
+
+    const baseCenter = translateRatio === 1 ? x0 + s * U + (b * U) / 2 : x0 + (b * U) / 2;
+    svg.appendChild(el("text", {
+      x: baseCenter, y: y0 + 26,
+      "text-anchor": "middle", "font-size": 16, "font-weight": 800, fill: "#92400e"
+    }, translateRatio === 1 ? `底=${b} (長)` : `底 = ${b}`));
+  }
+
+  function setParaStep(step) {
+    cancelAnimationFrame(paraAnimId);
+    if (step === 0) {
+      paraShowCut = false;
+      drawPara(false, 0);
+      document.getElementById("status-para").textContent = "原始平行四邊形：底與高互相垂直。";
+    } else if (step === 1) {
+      paraShowCut = true;
+      drawPara(true, 0);
+      document.getElementById("status-para").textContent = "步驟 1：沿著「高」切下左邊的橘色直角三角形。";
+    } else {
+      paraShowCut = true;
+      drawPara(true, 1);
+      document.getElementById("status-para").textContent = "步驟 2：向右平移拼合，變成標準長方形！面積 = 底 × 高。";
+    }
+  }
+
+  function playParaAnim() {
+    cancelAnimationFrame(paraAnimId);
+    drawPara(true, 0);
+    document.getElementById("status-para").textContent = "沿著高切下三角形，正在向右平移...";
+    let start = null;
+    const duration = 1200;
+    function tick(ts) {
+      if (!start) start = ts;
+      const t = Math.min(1, (ts - start) / duration);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      drawPara(true, ease);
+      if (t < 1) {
+        paraAnimId = requestAnimationFrame(tick);
+      } else {
+        document.getElementById("status-para").textContent = "完成拼合！長方形的長＝底、寬＝高，所以面積 ＝ 底 × 高。";
+      }
+    }
+    setTimeout(() => { paraAnimId = requestAnimationFrame(tick); }, 350);
+  }
+
+  function updatePara() {
+    cancelAnimationFrame(paraAnimId);
+    drawPara(false, 0);
+  }
+
+  // ==========================================
+  // 3. TRIANGLE (Clone & Rotate 180)
+  // ==========================================
+  let triAnimId = null;
+  let isRightTri = false;
+
+  function toggleTriType() {
+    isRightTri = !isRightTri;
+    document.getElementById("btn-tri-type").textContent = isRightTri ? "切換：一般三角形" : "切換：直角三角形";
+    setTriStep(0);
+  }
+
+  function drawTri(showClone, angleDeg) {
+    const b = +document.getElementById("tri-b").value;
+    const h = +document.getElementById("tri-h").value;
+    const a = isRightTri ? 0 : b * 0.35;
+    document.getElementById("val-tri-b").textContent = b;
+    document.getElementById("val-tri-h").textContent = h;
+    document.getElementById("tri-formula-live").textContent = `${b} × ${h} ÷ 2 ＝ ${(b * h) / 2}（平方單位）`;
+
+    const svg = document.getElementById("svg-tri");
+    clearSvg(svg);
+
+    const totalW = (b + a) * U;
+    const x0 = (640 - totalW) / 2;
+    const y0 = 300;
+
+    const Ax = x0, Ay = y0;
+    const Bx = x0 + b * U, By = y0;
+    const Cx = x0 + a * U, Cy = y0 - h * U;
+
+    // Midpoint of BC
+    const Mx = (Bx + Cx) / 2;
+    const My = (By + Cy) / 2;
+
+    // Clone triangle (drawn underneath or rotating)
+    if (showClone) {
+      const g = el("g", { transform: `rotate(${angleDeg}, ${Mx}, ${My})` });
+      g.appendChild(el("polygon", {
+        points: `${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}`,
+        fill: "#6ee7b7", stroke: "#047857", "stroke-width": 3, "fill-opacity": 0.85
+      }));
+      svg.appendChild(g);
+    }
+
+    // Original triangle
+    svg.appendChild(el("polygon", {
+      points: `${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}`,
+      fill: "#34d399", stroke: "#065f46", "stroke-width": 3, "fill-opacity": 0.9
+    }));
+
+    // Height line
+    svg.appendChild(el("line", {
+      x1: Cx, y1: Cy, x2: Cx, y2: y0,
+      stroke: "#dc2626", "stroke-width": 2.5, "stroke-dasharray": "6,4"
+    }));
+    svg.appendChild(el("polyline", {
+      points: `${Cx},${y0 - 12} ${Cx + 12},${y0 - 12} ${Cx + 12},${y0}`,
+      fill: "none", stroke: "#dc2626", "stroke-width": 2
+    }));
+
+    // Pivot dot
+    if (showClone) {
+      svg.appendChild(el("circle", { cx: Mx, cy: My, r: 5, fill: "#dc2626" }));
+    }
+
+    svg.appendChild(el("text", {
+      x: Cx + 8, y: y0 - (h * U) / 2,
+      "font-size": 15, "font-weight": 800, fill: "#dc2626"
+    }, `高=${h}`));
+
+    svg.appendChild(el("text", {
+      x: (Ax + Bx) / 2, y: y0 + 26,
+      "text-anchor": "middle", "font-size": 16, "font-weight": 800, fill: "#065f46"
+    }, `底 = ${b}`));
+  }
+
+  function setTriStep(step) {
+    cancelAnimationFrame(triAnimId);
+    if (step === 0) {
+      drawTri(false, 0);
+      document.getElementById("status-tri").textContent = "原始三角形：先看清它的「底」和「高」。";
+    } else if (step === 1) {
+      drawTri(true, 0);
+      document.getElementById("status-tri").textContent = "步驟 1：複製一個一模一樣（全等）的三角形。";
+    } else {
+      drawTri(true, 180);
+      document.getElementById("status-tri").textContent = isRightTri
+        ? "步驟 2：旋轉 180° 拼成一個「長方形」！一個三角形就是它的一半（÷ 2）。"
+        : "步驟 2：旋轉 180° 拼成一個「平行四邊形」！一個三角形就是它的一半（÷ 2）。";
+    }
+  }
+
+  function playTriAnim() {
+    cancelAnimationFrame(triAnimId);
+    drawTri(true, 0);
+    document.getElementById("status-tri").textContent = "複製第二個全等三角形，正在旋轉 180°...";
+    let start = null;
+    const duration = 1200;
+    function tick(ts) {
+      if (!start) start = ts;
+      const t = Math.min(1, (ts - start) / duration);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      drawTri(true, ease * 180);
+      if (t < 1) {
+        triAnimId = requestAnimationFrame(tick);
+      } else {
+        document.getElementById("status-tri").textContent = "拼合完成！2 個三角形 = 1 個平行四邊形，所以三角形面積 = 底 × 高 ÷ 2。";
+      }
+    }
+    setTimeout(() => { triAnimId = requestAnimationFrame(tick); }, 350);
+  }
+
+  function updateTri() {
+    cancelAnimationFrame(triAnimId);
+    drawTri(false, 0);
+  }
+
+  // ==========================================
+  // 4. TRAPEZOID (Clone & Rotate 180)
+  // ==========================================
+  let trapAnimId = null;
+
+  function drawTrap(showClone, angleDeg) {
+    const t = +document.getElementById("trap-t").value;
+    const b = +document.getElementById("trap-b").value;
+    const h = +document.getElementById("trap-h").value;
+    const s = 1.2;
+
+    document.getElementById("val-trap-t").textContent = t;
+    document.getElementById("val-trap-b").textContent = b;
+    document.getElementById("val-trap-h").textContent = h;
+    document.getElementById("trap-formula-live").textContent = `(${t} ＋ ${b}) × ${h} ÷ 2 ＝ ${((t + b) * h) / 2}（平方單位）`;
+
+    const svg = document.getElementById("svg-trap");
+    clearSvg(svg);
+
+    const totalW = (b + t + s) * U;
+    const x0 = (640 - totalW) / 2;
+    const y0 = 300;
+
+    const Ax = x0, Ay = y0;
+    const Bx = x0 + b * U, By = y0;
+    const Cx = x0 + (s + t) * U, Cy = y0 - h * U;
+    const Dx = x0 + s * U, Dy = y0 - h * U;
+
+    // Midpoint of right slanted edge BC
+    const Mx = (Bx + Cx) / 2;
+    const My = (By + Cy) / 2;
+
+    if (showClone) {
+      const g = el("g", { transform: `rotate(${angleDeg}, ${Mx}, ${My})` });
+      g.appendChild(el("polygon", {
+        points: `${Ax},${Ay} ${Bx},${By} ${Cx},${Cy} ${Dx},${Dy}`,
+        fill: "#ddd6fe", stroke: "#6d28d9", "stroke-width": 3, "fill-opacity": 0.9
+      }));
+      // Label on inverted trapezoid's bottom (which was its top)
+      if (angleDeg > 170) {
+        g.appendChild(el("text", {
+          x: (Dx + Cx) / 2, y: Dy - 10,
+          transform: `rotate(180, ${(Dx + Cx) / 2}, ${Dy - 10})`,
+          "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#5b21b6"
+        }, `上底=${t}`));
+      }
+      svg.appendChild(g);
+    }
+
+    // Original trapezoid
+    svg.appendChild(el("polygon", {
+      points: `${Ax},${Ay} ${Bx},${By} ${Cx},${Cy} ${Dx},${Dy}`,
+      fill: "#c4b5fd", stroke: "#5b21b6", "stroke-width": 3
+    }));
+
+    // Height line
+    svg.appendChild(el("line", {
+      x1: Dx, y1: Dy, x2: Dx, y2: y0,
+      stroke: "#dc2626", "stroke-width": 2.5, "stroke-dasharray": "6,4"
+    }));
+    svg.appendChild(el("polyline", {
+      points: `${Dx},${y0 - 12} ${Dx + 12},${y0 - 12} ${Dx + 12},${y0}`,
+      fill: "none", stroke: "#dc2626", "stroke-width": 2
+    }));
+
+    if (showClone) {
+      svg.appendChild(el("circle", { cx: Mx, cy: My, r: 5, fill: "#dc2626" }));
+    }
+
+    svg.appendChild(el("text", {
+      x: Dx + 8, y: y0 - (h * U) / 2,
+      "font-size": 14, "font-weight": 800, fill: "#dc2626"
+    }, `高=${h}`));
+
+    svg.appendChild(el("text", {
+      x: (Dx + Cx) / 2, y: Dy - 10,
+      "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#4c1d95"
+    }, `上底=${t}`));
+
+    svg.appendChild(el("text", {
+      x: (Ax + Bx) / 2, y: y0 + 24,
+      "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#4c1d95"
+    }, `下底=${b}`));
+  }
+
+  function setTrapStep(step) {
+    cancelAnimationFrame(trapAnimId);
+    if (step === 0) {
+      drawTrap(false, 0);
+      document.getElementById("status-trap").textContent = "原始梯形：有平行的「上底」與「下底」，以及垂直的「高」。";
+    } else if (step === 1) {
+      drawTrap(true, 0);
+      document.getElementById("status-trap").textContent = "步驟 1：複製一個一模一樣（全等）的梯形。";
+    } else {
+      drawTrap(true, 180);
+      document.getElementById("status-trap").textContent = "步驟 2：倒轉 180° 拼成大平行四邊形！底 = 上底 + 下底，記得最後要 ÷ 2！";
+    }
+  }
+
+  function playTrapAnim() {
+    cancelAnimationFrame(trapAnimId);
+    drawTrap(true, 0);
+    document.getElementById("status-trap").textContent = "複製第二個全等梯形，正在倒轉 180°...";
+    let start = null;
+    const duration = 1200;
+    function tick(ts) {
+      if (!start) start = ts;
+      const t = Math.min(1, (ts - start) / duration);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      drawTrap(true, ease * 180);
+      if (t < 1) {
+        trapAnimId = requestAnimationFrame(tick);
+      } else {
+        document.getElementById("status-trap").textContent = "拼合完成！大平行四邊形的底 = (上底 + 下底)，所以梯形面積 = (上底 + 下底) × 高 ÷ 2。";
+      }
+    }
+    setTimeout(() => { trapAnimId = requestAnimationFrame(tick); }, 350);
+  }
+
+  function updateTrap() {
+    cancelAnimationFrame(trapAnimId);
+    drawTrap(false, 0);
+  }
+
+  // ==========================================
+  // 5. QUIZ
+  // ==========================================
+  function checkQuiz(btn, choiceIdx) {
+    const qBox = btn.closest(".quiz-q");
+    const ans = +qBox.dataset.answer;
+    const opts = qBox.querySelectorAll(".quiz-opt");
+    const fb = qBox.querySelector(".quiz-feedback");
+
+    opts.forEach(o => o.classList.remove("correct", "wrong"));
+    if (choiceIdx === ans) {
+      btn.classList.add("correct");
+      fb.textContent = "✅ 答對了！觀念非常清楚！";
+      fb.style.color = "#047857";
+    } else {
+      btn.classList.add("wrong");
+      fb.textContent = "❌ 再想一下！可以點回前面的動畫分頁觀察看看喔。";
+      fb.style.color = "#be123c";
+    }
+  }
+
+  // Initial render
+  drawRect(null);
+  drawPara(false, 0);
+  drawTri(false, 0);
+  drawTrap(false, 0);
+</script>
+</body>
+</html>
